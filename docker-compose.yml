@@ -1,0 +1,61 @@
+services:
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: web_du_lich_app
+    restart: unless-stopped
+    ports:
+      - "8083:80"
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      DB_HOST: db
+      DB_USER: ${DB_USER:-root}
+      DB_PASS: ${DB_PASS:-web_du_lich_root}
+      DB_NAME: ${DB_NAME:-web_du_lich}
+      APP_URL: ${APP_URL:-http://localhost:8083}
+      GOOGLE_CLIENT_ID: ${GOOGLE_CLIENT_ID}
+
+  db:
+    image: mysql:8.0
+    container_name: web_du_lich_db
+    restart: unless-stopped
+    ports:
+      - "3307:3306"
+    environment:
+      MYSQL_ROOT_PASSWORD: ${DB_PASS:-web_du_lich_root}
+      MYSQL_DATABASE: ${DB_NAME:-web_du_lich}
+    volumes:
+      - db_data:/var/lib/mysql
+      - ./database/migrations/20261022_phase1_security.sql:/docker-entrypoint-initdb.d/01-phase1_security.sql:ro
+      - ./database/web_du_lich.sql:/docker-entrypoint-initdb.d/02-web_du_lich.sql:ro
+    healthcheck:
+      test:
+        [
+          "CMD-SHELL",
+          "mysqladmin ping -h 127.0.0.1 -uroot -p$$MYSQL_ROOT_PASSWORD --silent",
+        ]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+      start_period: 60s
+
+  phpmyadmin:
+    image: phpmyadmin/phpmyadmin
+    container_name: web_du_lich_phpmyadmin
+    restart: unless-stopped
+    ports:
+      - "8082:80"
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      PMA_HOST: db
+      PMA_PORT: 3306
+      UPLOAD_LIMIT: 256M
+
+volumes:
+  db_data:
+    name: web_du_lich_mysql8_data

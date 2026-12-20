@@ -1,0 +1,13 @@
+.git
+.gitignore
+.gitattributes
+_luu_tru
+docs
+node_modules
+**/node_modules
+*.log
+*.sql.bak
+backup_*
+# Keep only the .env used by the container; exclude other local env files.
+.env*
+!.env

@@ -1,0 +1,11 @@
+# Bí mật & môi trường
+.env
+.env.*
+# Thư viện cài bằng composer
+/vendor/
+# Sao lưu & tệp tạm
+*.sql.bak
+backup_*
+*.log
+# Ảnh người dùng tải lên
+/uploads/
