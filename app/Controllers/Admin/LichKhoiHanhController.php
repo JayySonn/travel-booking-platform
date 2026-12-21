@@ -124,6 +124,39 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     flash_set('success', 'Đã cập nhật ngày ' . date('d/m/Y', strtotime($cu['ngay_khoi_hanh'])) . '.');
                 }
             }
+           header('Location: ' . $quay_lai);
+            exit();
+        }
+
+        /* ─────────── Xóa một ngày (chỉ khi chưa có khách đặt / tham chiếu) ─────────── */
+        elseif ($action === 'xoa') {
+            $ma_lich = (int)($_POST['ma_lich'] ?? 0);
+            $pdo->beginTransaction();
+            $pdo->prepare('SELECT ma_tour FROM tours WHERE ma_tour = ? FOR UPDATE')->execute([$ma_tour]);
+            $st = $pdo->prepare('SELECT * FROM lich_khoi_hanh WHERE ma_lich_khoi_hanh = ? AND ma_tour = ? FOR UPDATE');
+            $st->execute([$ma_lich, $ma_tour]);
+            $cu = $st->fetch();
+            if (!$cu) {
+                $pdo->rollBack();
+                flash_set('warning', 'Không tìm thấy ngày khởi hành.');
+            } elseif ((int)$cu['da_dat'] > 0) {
+                $pdo->rollBack();
+                flash_set('danger', 'Ngày này đã có ' . (int)$cu['da_dat'] . ' chỗ được đặt, không thể xóa.');
+            } else {
+                $c_don = $pdo->prepare('SELECT COUNT(*) FROM don_dat_tour WHERE ma_lich_khoi_hanh = ?');
+                $c_don->execute([$ma_lich]);
+                $c_gio = $pdo->prepare('SELECT COUNT(*) FROM gio_tour WHERE ma_lich_khoi_hanh = ?');
+                $c_gio->execute([$ma_lich]);
+                if ((int)$c_don->fetchColumn() > 0 || (int)$c_gio->fetchColumn() > 0) {
+                    $pdo->rollBack();
+                    flash_set('danger', 'Ngày này đang gắn với đơn đặt (kể cả đã hủy) hoặc giỏ tour của khách. Hãy bấm Sửa và chọn "Hủy ngày này" thay vì xóa.');
+                } else {
+                    $pdo->prepare('DELETE FROM lich_khoi_hanh WHERE ma_lich_khoi_hanh = ? AND ma_tour = ?')->execute([$ma_lich, $ma_tour]);
+                    $pdo->commit();
+                   ghi_nhat_ky('xoa_lich_khoi_hanh', 'lich_khoi_hanh', $ma_lich, ['ngay' => $cu['ngay_khoi_hanh'], 'so_cho' => (int)$cu['so_cho'], 'gia' => $cu['gia_nguoi_lon'], 'trang_thai' => $cu['trang_thai']], null);
+                    flash_set('success', 'Đã xóa ngày ' . date('d/m/Y', strtotime($cu['ngay_khoi_hanh'])) . '.');
+                }
+            }
             header('Location: ' . $quay_lai);
             exit();
         }

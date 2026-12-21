@@ -126,6 +126,19 @@
                                 <p class="small text-muted mt-2 mb-0"><i class="bi bi-info-circle"></i> Lịch dự kiến: <?php echo e($schedule !== '' ? $schedule : 'liên hệ để được tư vấn'); ?></p>
                             <?php endif; ?>
                         </div>
+                        <?php if ($tt_ngay !== '' && ($goi_y_khach_san_url || $goi_y_ve_may_bay_url)): ?>
+                            <div class="dt-khoi mt-3">
+                                <h2>Gợi ý thêm cho chuyến đi</h2>
+                                <div class="d-flex gap-2 flex-wrap">
+                                    <?php if ($goi_y_khach_san_url): ?>
+                                        <a id="goi-y-ks" data-so-dem="<?php echo (int)$goi_y_so_dem; ?>" class="dt-nut-phu" style="width:auto;margin:0;padding-left:20px;padding-right:20px" href="<?php echo e($goi_y_khach_san_url); ?>" target="_blank" rel="noopener noreferrer"><i class="bi bi-building me-1"></i> Khách sạn tại <?php echo e($tour['diem_den'] ?? ''); ?></a>
+                                    <?php endif; ?>
+                                    <?php if ($goi_y_ve_may_bay_url): ?>
+                                        <a id="goi-y-vmb" class="dt-nut-phu" style="width:auto;margin:0;padding-left:20px;padding-right:20px" href="<?php echo e($goi_y_ve_may_bay_url); ?>" target="_blank" rel="noopener noreferrer"><i class="bi bi-airplane me-1"></i> Vé máy bay đến <?php echo e($tour['diem_den'] ?? ''); ?></a>
+                                    <?php endif; ?>
+                                </div>
+                            </div>
+                        <?php endif; ?>
                     </div>
                     <div class="col-lg-4">
                         <div class="dt-tom-tat">
@@ -454,8 +467,16 @@
                     
                     <div class="d-flex flex-wrap gap-4 mb-4 text-muted border-bottom pb-3">
                         <span><i class="bi bi-clock text-primary me-1"></i> <?php echo htmlspecialchars($tour['thoi_luong']); ?></span>
-                        <span><i class="bi bi-calendar-check text-primary me-1"></i> 
-                            Lịch: <?php echo (!empty($tour['lich_khoi_hanh_cu'])) ? htmlspecialchars($tour['lich_khoi_hanh_cu']) : "Liên hệ"; ?>
+                       <span><i class="bi bi-calendar-check text-primary me-1"></i>
+                            Lịch: <?php
+                                if ($co_lich) {
+                                    $so_chuyen = count($deps);
+                                    $ngay_hien = $ngay_chon !== '' ? date('d/m/Y', strtotime($ngay_chon)) : date('d/m/Y', strtotime((string)array_key_first($deps)));
+                                    echo htmlspecialchars($so_chuyen > 1 ? "$so_chuyen ngày (gần nhất $ngay_hien)" : $ngay_hien);
+                                } else {
+                                    echo !empty($tour['lich_khoi_hanh_cu']) ? htmlspecialchars($tour['lich_khoi_hanh_cu']) : 'Liên hệ';
+                                }
+                            ?>
                         </span>
                         <span>
                             <i class="bi bi-geo-alt-fill text-primary"></i> 
@@ -887,6 +908,23 @@
             startTimer();
         })();
     </script>
+    if (/^\d{4}-\d{2}-\d{2}$/.test(r.value)) {
+                    var ks = document.getElementById('goi-y-ks');
+                    if (ks) {
+                        var p = r.value.split('-'), sd = parseInt(ks.dataset.soDem, 10) || 1;
+                        var co = new Date(Date.UTC(+p[0], +p[1] - 1, +p[2] + sd)).toISOString().slice(0, 10);
+                        var uk = new URL(ks.href);
+                        uk.searchParams.set('checkin', r.value);
+                        uk.searchParams.set('checkout', co);
+                        ks.href = uk.toString();
+                    }
+                    var vmb = document.getElementById('goi-y-vmb');
+                    if (vmb) {
+                        var uv = new URL(vmb.href);
+                        uv.searchParams.set('depart', r.value);
+                        vmb.href = uv.toString();
+                    }
+                }
     <?php if ($buoc === 1): ?>
     <script>
         // Bước 1: chọn ngày khác thì cập nhật ngày, giá và số chỗ trong cột tóm tắt

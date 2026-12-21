@@ -34,17 +34,7 @@ function tour_form_mo_rong_html(PDO $pdo, array $f, array $errors): string
                     </select>
                     <?= $loi('ma_diem_khoi_hanh') ?>
                 </div>
-                <div class="col-2">
-                    <label class="adm-label" for="so_ngay">Số ngày</label>
-                    <input type="number" class="form-control<?= $inv('so_ngay') ?>" id="so_ngay" name="so_ngay" min="1" max="60" value="<?= $e($f['so_ngay']) ?>">
-                    <?= $loi('so_ngay') ?>
-                </div>
-                <div class="col-2">
-                    <label class="adm-label" for="so_dem">Số đêm</label>
-                    <input type="number" class="form-control<?= $inv('so_dem') ?>" id="so_dem" name="so_dem" min="0" max="60" value="<?= $e($f['so_dem']) ?>">
-                    <?= $loi('so_dem') ?>
-                </div>
-                <div class="col-2">
+                <div class="col-3">
                     <label class="adm-label" for="phuong_tien">Phương tiện</label>
                     <select class="form-select<?= $inv('phuong_tien') ?>" id="phuong_tien" name="phuong_tien">
                         <?php foreach ($pt as $k => $nhan): ?><option value="<?= $e($k) ?>"<?= $f['phuong_tien'] === $k ? ' selected' : '' ?>><?= $e($nhan) ?></option><?php endforeach; ?>
@@ -58,6 +48,16 @@ function tour_form_mo_rong_html(PDO $pdo, array $f, array $errors): string
                     <div class="adm-help">Phải lớn hơn hoặc bằng giá bán. % giảm do hệ thống tự tính (tối đa 90%).</div>
                 </div>
                 <div class="col-3">
+                    <label class="adm-label" for="so_ngay">Số ngày</label>
+                    <input type="number" class="form-control<?= $inv('so_ngay') ?>" id="so_ngay" name="so_ngay" min="1" max="60" value="<?= $e($f['so_ngay']) ?>">
+                    <?= $loi('so_ngay') ?>
+                </div>
+                <div class="col-3">
+                    <label class="adm-label" for="so_dem">Số đêm</label>
+                    <input type="number" class="form-control<?= $inv('so_dem') ?>" id="so_dem" name="so_dem" min="0" max="60" value="<?= $e($f['so_dem']) ?>">
+                    <?= $loi('so_dem') ?>
+                </div>
+                <div class="col-6">
                     <label class="adm-label" for="noi_bat">Nhãn nổi bật</label>
                     <input type="text" class="form-control<?= $inv('noi_bat') ?>" id="noi_bat" name="noi_bat" maxlength="100" value="<?= $e($f['noi_bat']) ?>" placeholder="VD: Tặng vé tham quan">
                     <?= $loi('noi_bat') ?>

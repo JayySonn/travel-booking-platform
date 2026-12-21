@@ -81,13 +81,18 @@
                     </td></tr>
                 <?php endif; ?>
                 <?php foreach ($rows as $row):
-                    // Kiểm tra tour đã quá hạn khởi hành (lịch dạng d/m/Y)
+                 $lich_count = (int)($row['LichChinhCount'] ?? 0);
+                    $lich_gan_nhat = !empty($row['LichGanNhat']) ? date('d/m/Y', strtotime((string)$row['LichGanNhat'])) : '';
+                    // Kiểm tra quá hạn (chỉ áp dụng khi tour chưa có lịch chính thức sắp tới)
                     $schedule = trim((string)($row['lich_khoi_hanh_cu'] ?? ''));
                     $is_expired = false;
-                    if ($schedule !== '') {
+                    if ($lich_count === 0 && $schedule !== '') {
                         $d = DateTime::createFromFormat('!d/m/Y', $schedule);
                         if ($d && $d->format('d/m/Y') === $schedule && $d < $today) { $is_expired = true; }
                     }
+                    $lich_text = $lich_count > 0
+                        ? ($lich_count > 1 ? $lich_count . ' chuyến (gần nhất ' . $lich_gan_nhat . ')' : '1 chuyến (' . $lich_gan_nhat . ')')
+                        : ($schedule !== '' ? $schedule : 'Theo yêu cầu');
                     $reg = $row['mien'] ?? '';
                     if ($reg === 'Bắc') { $reg_badge = adm_badge('primary', 'Miền Bắc', 'bi-geo-alt'); }
                     elseif ($reg === 'Trung') { $reg_badge = adm_badge('warning', 'Miền Trung', 'bi-geo-alt'); }
@@ -113,12 +118,13 @@
                         <td class="col-num"><strong class="text-danger"><?php echo number_format((float)$row['gia'], 0, ',', '.'); ?>đ</strong></td>
                         <td class="tour-depart-cell">
                             <div class="adm-cell-sub"><i class="bi bi-clock"></i> <?php echo htmlspecialchars((string)($row['thoi_luong'] ?? '')) ?: 'Chưa cập nhật'; ?></div>
-                            <div class="<?php echo $is_expired ? 'text-danger' : 'text-primary'; ?> fw-semibold small"><i class="bi bi-calendar-event"></i> <?php echo $schedule !== '' ? htmlspecialchars($schedule) : 'Theo yêu cầu'; ?></div>
+                            <div class="<?php echo $is_expired ? 'text-danger' : 'text-primary'; ?> fw-semibold small"><i class="bi bi-calendar-event"></i> <?php echo htmlspecialchars($lich_text); ?></div>
                             <div class="adm-cell-sub"><i class="bi bi-geo-alt"></i> <?php echo !empty($row['noi_khoi_hanh']) ? htmlspecialchars($row['noi_khoi_hanh']) : 'Chưa cập nhật'; ?></div>
                         </td>
                         <td class="col-actions">
                             <div class="adm-actions">
                                 <a class="adm-icon-btn more" href="admin_tour_images.php?tour_id=<?php echo $tid; ?>" title="Quản lý ảnh phụ" aria-label="Quản lý ảnh phụ"><i class="bi bi-images"></i></a>
+                                <a class="adm-icon-btn more" href="admin_lich_khoi_hanh.php?tour=<?php echo $tid; ?>" title="Lịch khởi hành (nhiều chuyến)" aria-label="Lịch khởi hành"><i class="bi bi-calendar-week"></i></a>
                                 <a class="adm-icon-btn view" href="detail.php?id=<?php echo $tid; ?>" target="_blank" rel="noopener" title="Xem trang chi tiết (tab mới)" aria-label="Xem tour"><i class="bi bi-eye"></i></a>
                                 <a class="adm-icon-btn edit" href="admin_edit_tour.php?id=<?php echo $tid; ?>" title="Sửa" aria-label="Sửa tour"><i class="bi bi-pencil-square"></i></a>
                                 <form method="post" action="admin_list_tours.php">

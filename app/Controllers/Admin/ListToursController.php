@@ -123,7 +123,9 @@ try {
     $offset = ($page - 1) * $limit;
 
     $sql = "SELECT t.*, c.ten_danh_muc,
-                   (SELECT COUNT(*) FROM don_dat_tour b WHERE b.ma_tour = t.ma_tour) AS BookingCount
+                   (SELECT COUNT(*) FROM don_dat_tour b WHERE b.ma_tour = t.ma_tour) AS BookingCount,
+                   (SELECT COUNT(*) FROM lich_khoi_hanh l WHERE l.ma_tour = t.ma_tour AND l.do_quan_tri = 1 AND l.trang_thai = 'hoat_dong' AND l.ngay_khoi_hanh >= CURDATE()) AS LichChinhCount,
+                   (SELECT MIN(l.ngay_khoi_hanh) FROM lich_khoi_hanh l WHERE l.ma_tour = t.ma_tour AND l.do_quan_tri = 1 AND l.trang_thai = 'hoat_dong' AND l.ngay_khoi_hanh >= CURDATE()) AS LichGanNhat
             FROM tours t
             LEFT JOIN danh_muc c ON c.ma_danh_muc = t.ma_danh_muc
             WHERE $where_sql
