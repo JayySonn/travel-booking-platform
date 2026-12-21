@@ -147,9 +147,11 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 $c_don->execute([$ma_lich]);
                 $c_gio = $pdo->prepare('SELECT COUNT(*) FROM gio_tour WHERE ma_lich_khoi_hanh = ?');
                 $c_gio->execute([$ma_lich]);
-                if ((int)$c_don->fetchColumn() > 0 || (int)$c_gio->fetchColumn() > 0) {
-                    $pdo->rollBack();
-                    flash_set('danger', 'Ngày này đang gắn với đơn đặt (kể cả đã hủy) hoặc giỏ tour của khách. Hãy bấm Sửa và chọn "Hủy ngày này" thay vì xóa.');
+                $c_fs = $pdo->prepare('SELECT COUNT(*) FROM tour_gio_chot WHERE ma_lich_khoi_hanh = ?');
+                $c_fs->execute([$ma_lich]);
+               if ((int)$c_don->fetchColumn() > 0 || (int)$c_gio->fetchColumn() > 0 || (int)$c_fs->fetchColumn() > 0) {
+    $pdo->rollBack();
+    flash_set('danger', 'Ngày này đang gắn với đơn đặt (kể cả đã hủy), giỏ tour hoặc Flash Sale (tour giờ chót). Hãy bấm Sửa và chọn "Hủy ngày này" thay vì xóa.');
                 } else {
                     $pdo->prepare('DELETE FROM lich_khoi_hanh WHERE ma_lich_khoi_hanh = ? AND ma_tour = ?')->execute([$ma_lich, $ma_tour]);
                     $pdo->commit();
