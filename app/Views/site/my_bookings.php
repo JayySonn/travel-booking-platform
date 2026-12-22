@@ -1097,6 +1097,8 @@
                                         </form>
                                     <?php endif; ?>
 
+                                    <a href="export_pdf.php?loai=<?= e($loai_dv) ?>&amp;id=<?= $ma_don ?>&amp;format=html" target="_blank" rel="noopener" class="mb-btn mb-btn-out"><i class="bi bi-receipt"></i> Chi tiết đơn</a>
+                                    <a href="export_pdf.php?loai=<?= e($loai_dv) ?>&amp;id=<?= $ma_don ?>&amp;format=pdf" target="_blank" rel="noopener" class="mb-btn mb-btn-out"><i class="bi bi-file-earmark-pdf-fill"></i> Tải PDF</a>
                                     <?php if ($la_ve): ?>
                                         <a href="flights.php" class="mb-btn mb-btn-out"><i class="bi bi-airplane"></i> <?= $muc === 'huy' ? 'Đặt lại vé' : 'Tìm vé khác' ?></a>
                                     <?php else: ?>
