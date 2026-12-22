@@ -245,7 +245,7 @@
                         <button type="submit" class="adm-btn adm-btn-outline-danger" data-adm-confirm="Chưa nhận được tiền hoặc khoản chuyển không khớp: đánh dấu thanh toán KHÔNG hợp lệ (khách được chuyển lại) cho đơn" data-adm-name="#<?= (int)$d['ma_don_dat_phong'] ?>" data-adm-title="Từ chối xác nhận thanh toán" data-adm-ok="Từ chối" data-adm-tone="danger"><i class="bi bi-slash-circle"></i> Từ chối xác nhận</button>
                     </form>
                     <?php endif; ?>
-                    <?php if ($pay_now === 'Đã thanh toán'): ?>
+                   <?php if ($pay_now === 'Đã thanh toán' && (string)$d['trang_thai'] !== 'Hoàn thành'): ?>
                     <a class="adm-btn adm-btn-outline-danger" href="admin_hoan_tien.php?loai=phong&amp;don=<?= (int)$d['ma_don_dat_phong'] ?>"><i class="bi bi-arrow-counterclockwise"></i> Hủy đơn &amp; hoàn tiền</a>
                     <?php endif; ?>
                 </div>
