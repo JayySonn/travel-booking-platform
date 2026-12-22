@@ -78,7 +78,8 @@
                     <label class="adm-label" for="departure_schedule">Ngày khởi hành</label>
                     <input type="text" class="form-control<?php echo adm_inv($errors, 'departure_schedule'); ?>" id="departure_schedule" name="departure_schedule" maxlength="10" value="<?php echo htmlspecialchars($f['departure_schedule']); ?>" placeholder="dd/mm/yyyy">
                     <?php echo adm_err($errors, 'departure_schedule'); ?>
-                    <div class="adm-help">Định dạng dd/mm/yyyy. Để trống nếu khởi hành theo yêu cầu.</div>
+                    <?php $edit_tid = (int)($_GET['id'] ?? $_POST['id'] ?? 0); ?>
+                    <div class="adm-help">dd/mm/yyyy. Chỉ dùng khi tour chưa có lịch chính thức.<?php if ($edit_tid > 0): ?> <a href="admin_lich_khoi_hanh.php?tour=<?php echo $edit_tid; ?>">Quản lý nhiều chuyến</a>.<?php endif; ?></div>
                 </div>
                 <div class="col-3">
                     <label class="adm-label" for="departure_location">Nơi xuất phát</label>

@@ -124,6 +124,7 @@ $pct_eb = (int)($tour['phan_tram_gia_em_be'] ?? 0);
 $tuoi_tre_tu = (int)(cai_dat_lay('tuoi_tre_em_tu') ?? 2);
 $tuoi_tre_den = (int)(cai_dat_lay('tuoi_tre_em_den') ?? 11);
 $tt_ngay = ''; $tt_cho = 0;
+$goi_y_khach_san_url = null; $goi_y_ve_may_bay_url = null; $goi_y_so_dem = 1;
 $gia_ap = (int)round((float)$tour['gia']); $goc_ap = $gia_ap;
 $luu = null; $don = null; $ho_so = ['ho_ten' => '', 'email' => '', 'so_dien_thoai' => '']; $vk_xem = null; $pt_kha_dung = []; $thong_bao_don = '';
 $ngay_hop_le = fn(string $s): bool => (bool)preg_match('/^\d{4}-\d{2}-\d{2}$/', $s) && ($d = DateTime::createFromFormat('!Y-m-d', $s)) && $d->format('Y-m-d') === $s;
@@ -163,6 +164,29 @@ if ($buoc > 0) {
             $tt_cho = $cho_con_ngay($tt_ngay);
             if ($co_lich) { $gia_ap = (int)$deps[$tt_ngay]['gia']; $goc_ap = (int)$deps[$tt_ngay]['goc']; }
             else { $goc_ap = (int)round((float)($tour['OriginalPrice'] ?? $tour['gia'])); }
+        }
+        if ($buoc === 1 && $tt_ngay !== '' && $ngay_hop_le($tt_ngay)) {
+            $goi_y_so_dem = max(1, min(30, (int)($tour['so_dem'] ?? 0)));
+            $so_khach_lon = max(1, (int)($luu['nl'] ?? 2));
+            $ten_diem_den = trim((string)($tour['diem_den'] ?? ''));
+            if ($ten_diem_den !== '') {
+                $goi_y_khach_san_url = 'hotels.php?' . http_build_query([
+                    'destination' => $ten_diem_den,
+                    'checkin'     => $tt_ngay,
+                    'checkout'    => (new DateTimeImmutable($tt_ngay))->modify("+{$goi_y_so_dem} days")->format('Y-m-d'),
+                    'guests'      => $so_khach_lon,
+                ]);
+            }
+            if (!empty($tour['ma_diem_den'])) {
+                $r_sb = tour_q($conn, 'SELECT ma_san_bay_gan_nhat FROM diem_den WHERE ma_diem_den = ?', 'i', [(int)$tour['ma_diem_den']]);
+                $ma_sb = trim((string)($r_sb[0]['ma_san_bay_gan_nhat'] ?? ''));
+                if ($ma_sb !== '') {
+                    $goi_y_ve_may_bay_url = 'flights.php?' . http_build_query([
+                        'to'     => $ma_sb,
+                        'depart' => $tt_ngay,
+                    ]);
+                }
+            }
         }
         if ($buoc >= 2 && $tt_ngay === '') {
             // Ngày vừa chọn đã hết chỗ (khách khác đặt trước): giữ lại thông báo để bước 1 hiển thị, không lặng lẽ quay về

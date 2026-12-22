@@ -439,12 +439,36 @@ function processTourChatResponse($conn, $userMsg) {
 
     // TRƯỜNG HỢP 8: Khách hỏi về Lịch khởi hành / Tour cuối tuần
     if ($isWeekendOrSchedule) {
-        $res = mysqli_query($conn, "SELECT ma_tour, ten_tour, gia, thoi_luong, lich_khoi_hanh_cu, noi_khoi_hanh FROM tours WHERE lich_khoi_hanh_cu IS NOT NULL AND lich_khoi_hanh_cu != '' ORDER BY ma_tour DESC LIMIT 3");
+       $sql_lkh = "SELECT t.ma_tour, t.ten_tour, t.gia, t.thoi_luong, t.lich_khoi_hanh_cu, t.noi_khoi_hanh,
+                           l_agg.so_chuyen AS LichConCho,
+                           l_agg.gan_nhat AS LichGanNhat
+                    FROM tours t
+                    LEFT JOIN (
+                        SELECT ma_tour, COUNT(*) AS so_chuyen, MIN(ngay_khoi_hanh) AS gan_nhat
+                        FROM lich_khoi_hanh
+                        WHERE do_quan_tri = 1 AND trang_thai = 'hoat_dong' AND ngay_khoi_hanh >= CURDATE() AND da_dat < so_cho
+                        GROUP BY ma_tour
+                    ) l_agg ON l_agg.ma_tour = t.ma_tour
+                    WHERE l_agg.so_chuyen > 0
+                       OR (
+                           NOT EXISTS (
+                               SELECT 1 FROM lich_khoi_hanh lx
+                               WHERE lx.ma_tour = t.ma_tour AND lx.do_quan_tri = 1 AND lx.trang_thai = 'hoat_dong' AND lx.ngay_khoi_hanh >= CURDATE()
+                           )
+                           AND t.lich_khoi_hanh_cu IS NOT NULL AND t.lich_khoi_hanh_cu != ''
+                       )
+                    ORDER BY (l_agg.gan_nhat IS NULL) ASC, l_agg.gan_nhat ASC, t.ma_tour DESC
+                    LIMIT 3";
+        $res = mysqli_query($conn, $sql_lkh);
         $reply = "📅 **Lịch khởi hành tour tại Miền Tây Travel:**\n\n";
         if ($res && mysqli_num_rows($res) > 0) {
             while ($row = mysqli_fetch_assoc($res)) {
                 $reply .= "• **" . htmlspecialchars($row['ten_tour']) . "**\n";
-                $reply .= "  - Khởi hành: **" . htmlspecialchars($row['lich_khoi_hanh_cu']) . "** (Từ " . ($row['noi_khoi_hanh'] ?: 'Miền Tây') . ")\n";
+                $lich_con = (int)($row['LichConCho'] ?? 0);
+                $lich_txt = $lich_con > 0
+                    ? ($lich_con > 1 ? $lich_con . ' chuyến còn chỗ (gần nhất ' . date('d/m/Y', strtotime((string)$row['LichGanNhat'])) . ')' : date('d/m/Y', strtotime((string)$row['LichGanNhat'])))
+                    : (string)$row['lich_khoi_hanh_cu'];
+                $reply .= "  - Khởi hành: **" . htmlspecialchars($lich_txt) . "** (Từ " . ($row['noi_khoi_hanh'] ?: 'Miền Tây') . ")\n";
                 $reply .= "  - Thời lượng: " . ($row['thoi_luong'] ?: 'Theo lịch') . " | Giá: **" . number_format($row['gia'], 0, ',', '.') . "đ**\n";
                 $reply .= "  - 👉 [Xem chi tiết](detail.php?id={$row['ma_tour']})\n\n";
             }

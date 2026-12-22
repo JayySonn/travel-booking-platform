@@ -88,7 +88,7 @@
                 </div>
                 <div class="adm-table-wrap">
                     <table class="adm-table">
-                        <thead><tr><th>Ngày</th><th class="col-num">Số chỗ</th><th class="col-num">Đã đặt</th><th class="col-num">Còn</th><th>Giá người lớn</th><th>Trạng thái</th><th class="col-actions">Sửa</th></tr></thead>
+                        <thead><tr><th>Ngày</th><th class="col-num">Số chỗ</th><th class="col-num">Đã đặt</th><th class="col-num">Còn</th><th>Giá người lớn</th><th>Trạng thái</th><th class="col-actions">Thao tác</th></tr></thead>
                         <tbody>
                         <?php if (!$lich): ?>
                             <tr><td colspan="7"><div class="adm-empty"><i class="bi bi-calendar-x"></i><strong>Chưa có ngày khởi hành nào</strong>Dùng biểu mẫu bên trái để tạo nhiều ngày cùng lúc.</div></td></tr>
@@ -102,9 +102,20 @@
                                 <td><?= $l['gia_nguoi_lon'] !== null ? number_format((float)$l['gia_nguoi_lon'], 0, ',', '.') . 'đ' : '<span class="adm-cell-sub">Theo giá tour</span>' ?></td>
                                 <td><?= $l['trang_thai'] === 'hoat_dong' ? adm_badge('success', 'Đang mở') : ($l['trang_thai'] === 'da_huy' ? adm_badge('danger', 'Đã hủy') : adm_badge('muted', 'Hoàn thành')) ?></td>
                                 <td class="col-actions">
-                                    <button type="button" class="adm-icon-btn edit js-sua" title="Sửa" aria-label="Sửa ngày <?= e(date('d/m/Y', $dt)) ?>"
-                                            data-ma="<?= (int)$l['ma_lich_khoi_hanh'] ?>" data-ngay="<?= e(date('d/m/Y', $dt)) ?>" data-cho="<?= (int)$l['so_cho'] ?>" data-dat="<?= (int)$l['da_dat'] ?>"
-                                            data-gia="<?= $l['gia_nguoi_lon'] !== null ? (int)$l['gia_nguoi_lon'] : '' ?>" data-tt="<?= e($l['trang_thai'] === 'da_huy' ? 'da_huy' : 'hoat_dong') ?>"><i class="bi bi-pencil-square"></i></button>
+                                    <div class="adm-actions">
+                                        <button type="button" class="adm-icon-btn edit js-sua" title="Sửa" aria-label="Sửa ngày <?= e(date('d/m/Y', $dt)) ?>"
+                                                data-ma="<?= (int)$l['ma_lich_khoi_hanh'] ?>" data-ngay="<?= e(date('d/m/Y', $dt)) ?>" data-cho="<?= (int)$l['so_cho'] ?>" data-dat="<?= (int)$l['da_dat'] ?>"
+                                                data-gia="<?= $l['gia_nguoi_lon'] !== null ? (int)$l['gia_nguoi_lon'] : '' ?>" data-tt="<?= e($l['trang_thai'] === 'da_huy' ? 'da_huy' : 'hoat_dong') ?>"><i class="bi bi-pencil-square"></i></button>
+                                        <?php if ((int)$l['da_dat'] === 0): ?>
+                                            <form method="post" action="admin_lich_khoi_hanh.php?tour=<?= $ma_tour ?>">
+                                                <?= csrf_field() ?>
+                                                <input type="hidden" name="action" value="xoa">
+                                                <input type="hidden" name="tour" value="<?= $ma_tour ?>">
+                                                <input type="hidden" name="ma_lich" value="<?= (int)$l['ma_lich_khoi_hanh'] ?>">
+                                                <button type="submit" class="adm-icon-btn delete" title="Xóa" aria-label="Xóa ngày <?= e(date('d/m/Y', $dt)) ?>" data-adm-confirm="Bạn có chắc chắn muốn xóa ngày khởi hành" data-adm-name="<?= e(date('d/m/Y', $dt)) ?>"><i class="bi bi-trash"></i></button>
+                                            </form>
+                                        <?php endif; ?>
+                                    </div>
                                 </td>
                             </tr>
                         <?php endforeach; ?>
@@ -155,6 +166,24 @@
     ['gia', 's-gia'].forEach(function (id) {
         var i = document.getElementById(id); if (i) { i.addEventListener('input', function () { i.value = i.value.replace(/[^\d.,\s]/g, ''); }); }
     });
+    var tuEl = document.getElementById('tu_ngay'), denEl = document.getElementById('den_ngay');
+    function dongBoThu() {
+        if (!tuEl || !denEl || !/^\d{4}-\d{2}-\d{2}$/.test(tuEl.value) || !/^\d{4}-\d{2}-\d{2}$/.test(denEl.value)) { return; }
+        var p1 = tuEl.value.split('-'), p2 = denEl.value.split('-');
+        var d1 = Date.UTC(+p1[0], +p1[1] - 1, +p1[2]), d2 = Date.UTC(+p2[0], +p2[1] - 1, +p2[2]);
+        var diff = Math.round((d2 - d1) / 86400000);
+       if (diff !== 0) { return; }
+        var tap = {};
+        for (var i = 0; i <= diff; i++) {
+            var g = new Date(d1 + i * 86400000).getUTCDay();
+            tap[g === 0 ? 7 : g] = true;
+        }
+        document.querySelectorAll('input[name="thu[]"]').forEach(function (cb) {
+            cb.checked = !!tap[parseInt(cb.value, 10)];
+        });
+    }
+    if (tuEl) { tuEl.addEventListener('change', dongBoThu); }
+    if (denEl) { denEl.addEventListener('change', dongBoThu); }
 })();
 </script>
 </body>
