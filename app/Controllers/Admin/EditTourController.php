@@ -116,7 +116,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $mv = $mr['v'];
     if ($mv['ten_diem_den'] !== '') { $f['destination'] = $mv['ten_diem_den']; }          // đồng bộ cột chữ cũ để các trang cũ vẫn đúng
     if ($mv['ten_xp'] !== '') { $f['departure_location'] = $mv['ten_xp']; }
-    if ($mv['so_ngay'] !== null && trim($f['duration']) === '') { $f['duration'] = $mv['so_ngay'] . ' ngày' . ($mv['so_dem'] !== null ? ' ' . $mv['so_dem'] . ' đêm' : ''); }
+    if ($mv['ma_diem_den'] === null && !isset($errors['ma_diem_den'])) { $errors['ma_diem_den'] = 'Vui lòng chọn điểm đến.'; }
+    if ($mv['ma_diem_khoi_hanh'] === null && !isset($errors['ma_diem_khoi_hanh'])) { $errors['ma_diem_khoi_hanh'] = 'Vui lòng chọn điểm khởi hành.'; }
+    if ($mv['so_ngay'] === null && !isset($errors['so_ngay'])) { $errors['so_ngay'] = 'Vui lòng nhập số ngày.'; }
+    if ($mv['so_ngay'] !== null) { $f['duration'] = $mv['so_ngay'] . ' ngày' . ($mv['so_dem'] !== null ? ' ' . $mv['so_dem'] . ' đêm' : ''); }
     if (!$errors) {
         $f['image_url'] = anh_noi_bo_hoa($f['image_url'], 'tour');   // dán link ngoài thì tự tải ảnh về thư mục image/
         try {

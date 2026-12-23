@@ -58,11 +58,6 @@
                 </div>
 
                 <div class="col-3">
-                    <label class="adm-label" for="duration">Thời lượng</label>
-                    <input type="text" class="form-control<?php echo adm_inv($errors, 'duration'); ?>" id="duration" name="duration" maxlength="50" value="<?php echo htmlspecialchars($f['duration']); ?>" placeholder="3 ngày 2 đêm">
-                    <?php echo adm_err($errors, 'duration'); ?>
-                </div>
-                <div class="col-3">
                     <label class="adm-label required" for="region">Vùng miền</label>
                     <select class="form-select<?php echo adm_inv($errors, 'region'); ?>" id="region" name="region" data-label="Vùng miền" required>
                         <option value="">-- Chọn vùng miền --</option>
@@ -78,18 +73,7 @@
                     <?php echo adm_err($errors, 'departure_schedule'); ?>
                   <div class="adm-help">dd/mm/yyyy. Để trống nếu theo yêu cầu; tạo nhiều chuyến ở mục Lịch khởi hành sau khi thêm tour.</div>
                 </div>
-                <div class="col-3">
-                    <label class="adm-label" for="departure_location">Nơi xuất phát</label>
-                    <input type="text" class="form-control<?php echo adm_inv($errors, 'departure_location'); ?>" id="departure_location" name="departure_location" maxlength="255" value="<?php echo htmlspecialchars($f['departure_location']); ?>" placeholder="Mỹ Tho, Tiền Giang">
-                    <?php echo adm_err($errors, 'departure_location'); ?>
-                </div>
 
-                <div class="col-6">
-                    <label class="adm-label" for="destination">Điểm đến</label>
-                    <input type="text" class="form-control<?php echo adm_inv($errors, 'destination'); ?>" id="destination" name="destination" maxlength="100" value="<?php echo htmlspecialchars($f['destination']); ?>" placeholder="Ví dụ: Phú Quốc">
-                    <?php echo adm_err($errors, 'destination'); ?>
-                    <div class="adm-help">Dùng cho bộ lọc điểm đến trên trang chủ.</div>
-                </div>
                 <div class="col-6">
                     <label class="adm-label" for="image_url">Đường dẫn ảnh đại diện (URL)</label>
                     <input type="text" class="form-control<?php echo adm_inv($errors, 'image_url'); ?>" id="image_url" name="image_url" data-v="anh" data-label="Link ảnh" maxlength="500" value="<?php echo htmlspecialchars($f['image_url']); ?>" placeholder="https://... hoặc image/tour/ten-anh.jpg">
