@@ -60,11 +60,6 @@
                 </div>
 
                 <div class="col-3">
-                    <label class="adm-label" for="duration">Thời lượng</label>
-                    <input type="text" class="form-control<?php echo adm_inv($errors, 'duration'); ?>" id="duration" name="duration" maxlength="50" value="<?php echo htmlspecialchars($f['duration']); ?>" placeholder="3 ngày 2 đêm">
-                    <?php echo adm_err($errors, 'duration'); ?>
-                </div>
-                <div class="col-3">
                     <label class="adm-label required" for="region">Vùng miền</label>
                     <select class="form-select<?php echo adm_inv($errors, 'region'); ?>" id="region" name="region" data-label="Vùng miền" required>
                         <option value="">-- Chọn vùng miền --</option>
@@ -81,18 +76,7 @@
                     <?php $edit_tid = (int)($_GET['id'] ?? $_POST['id'] ?? 0); ?>
                     <div class="adm-help">dd/mm/yyyy. Chỉ dùng khi tour chưa có lịch chính thức.<?php if ($edit_tid > 0): ?> <a href="admin_lich_khoi_hanh.php?tour=<?php echo $edit_tid; ?>">Quản lý nhiều chuyến</a>.<?php endif; ?></div>
                 </div>
-                <div class="col-3">
-                    <label class="adm-label" for="departure_location">Nơi xuất phát</label>
-                    <input type="text" class="form-control<?php echo adm_inv($errors, 'departure_location'); ?>" id="departure_location" name="departure_location" maxlength="255" value="<?php echo htmlspecialchars($f['departure_location']); ?>" placeholder="TP.HCM">
-                    <?php echo adm_err($errors, 'departure_location'); ?>
-                </div>
 
-                <div class="col-6">
-                    <label class="adm-label" for="destination">Điểm đến</label>
-                    <input type="text" class="form-control<?php echo adm_inv($errors, 'destination'); ?>" id="destination" name="destination" maxlength="100" value="<?php echo htmlspecialchars($f['destination']); ?>" placeholder="Ví dụ: Phú Quốc">
-                    <?php echo adm_err($errors, 'destination'); ?>
-                    <div class="adm-help">Dùng cho bộ lọc điểm đến trên trang chủ.</div>
-                </div>
                 <div class="col-6">
                     <label class="adm-label" for="image_url">Đường dẫn ảnh đại diện (URL)</label>
                     <input type="text" class="form-control<?php echo adm_inv($errors, 'image_url'); ?>" id="image_url" name="image_url" data-v="anh" data-label="Link ảnh" maxlength="500" value="<?php echo htmlspecialchars($f['image_url']); ?>" placeholder="https://... hoặc image/tour/ten-anh.jpg">
