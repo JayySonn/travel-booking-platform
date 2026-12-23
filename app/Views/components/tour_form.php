@@ -19,7 +19,7 @@ function tour_form_mo_rong_html(PDO $pdo, array $f, array $errors): string
                 <div class="col-12"><hr class="my-1"><strong class="small text-uppercase text-muted">Hiển thị trên trang chủ &amp; bộ lọc</strong></div>
                 <div class="col-3">
                     <label class="adm-label required" for="ma_diem_den">Điểm đến (chuẩn hóa)</label>
-                    <select class="form-select<?= $inv('ma_diem_den') ?>" id="ma_diem_den" name="ma_diem_den">
+                    <select class="form-select<?= $inv('ma_diem_den') ?>" id="ma_diem_den" name="ma_diem_den" required>
                         <option value="">-- Chưa chọn --</option>
                         <?php foreach ($dd as $r): ?><option value="<?= (int)$r['ma_diem_den'] ?>"<?= (string)$f['ma_diem_den'] === (string)$r['ma_diem_den'] ? ' selected' : '' ?>><?= $e($r['ten_diem_den']) ?> (Miền <?= $e($r['mien']) ?>)</option><?php endforeach; ?>
                     </select>
@@ -28,7 +28,7 @@ function tour_form_mo_rong_html(PDO $pdo, array $f, array $errors): string
                 </div>
                 <div class="col-3">
                     <label class="adm-label required" for="ma_diem_khoi_hanh">Điểm khởi hành (chuẩn hóa)</label>
-                    <select class="form-select<?= $inv('ma_diem_khoi_hanh') ?>" id="ma_diem_khoi_hanh" name="ma_diem_khoi_hanh">
+                    <select class="form-select<?= $inv('ma_diem_khoi_hanh') ?>" id="ma_diem_khoi_hanh" name="ma_diem_khoi_hanh" required>
                         <option value="">-- Chưa chọn --</option>
                         <?php foreach ($xp as $r): ?><option value="<?= (int)$r['ma_diem_khoi_hanh'] ?>"<?= (string)$f['ma_diem_khoi_hanh'] === (string)$r['ma_diem_khoi_hanh'] ? ' selected' : '' ?>><?= $e($r['ten_diem']) ?></option><?php endforeach; ?>
                     </select>
@@ -49,7 +49,7 @@ function tour_form_mo_rong_html(PDO $pdo, array $f, array $errors): string
                 </div>
                 <div class="col-3">
                     <label class="adm-label required" for="so_ngay">Số ngày</label>
-                    <input type="number" class="form-control<?= $inv('so_ngay') ?>" id="so_ngay" name="so_ngay" min="1" max="60" value="<?= $e($f['so_ngay']) ?>">
+                    <input type="number" class="form-control<?= $inv('so_ngay') ?>" id="so_ngay" name="so_ngay" min="1" max="60" required value="<?= $e($f['so_ngay']) ?>">
                     <?= $loi('so_ngay') ?>
                 </div>
                 <div class="col-3">
